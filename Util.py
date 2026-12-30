@@ -18,7 +18,7 @@ class PixivRequestGate:
     _condition = threading.Condition()
     _blocked_until = 0.0
     _consecutive_429 = 0
-    _max_cooldown = 15 * 60
+    _max_cooldown = 2 * 60
 
     @classmethod
     def wait(cls):
