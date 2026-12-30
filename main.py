@@ -472,30 +472,15 @@ if __name__ == '__main__':
             ints = panterStart(userID)
             realStart()
         elif mode == '3':
+            # 热榜模式固定单线程，按页顺序处理第 1～10 页。
             def r18d(modeType, content, primaryClassify):
                 if primaryClassify == '2':
                     primaryClassify = '3'
-                evPage = 10 // 5
-                index = 0
-                while index < 5:
-                    thr = RankWork("Thread" + str(index), evPage * index + 1, evPage * (index + 1), modeType,
-                                   content, primaryClassify)
-                    thr.start()
-                    threads.append(thr)
-                    index += 1
-                pass
+                rankStart("Thread0", modeType, content, primaryClassify, 1, 11)
 
 
             def nomd(modeType, content, primaryClassify):
-                evPage = 10 // 5
-                index = 0
-                while index < 5:
-                    thr = RankWork("Thread" + str(index), evPage * index + 1, evPage * (index + 1), modeType,
-                                   content, '1')
-                    thr.start()
-                    threads.append(thr)
-                    index += 1
-                pass
+                rankStart("Thread0", modeType, content, '1', 1, 11)
 
 
             print('当前模式 热榜模式(迭代中)')
