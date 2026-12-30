@@ -1,5 +1,5 @@
 import shutil, threading
-import time
+import time, sys, os
 import datetime
 
 import StaticDateInit
@@ -311,8 +311,9 @@ def panterStart(userID):
                             print('线程: ' + path + '启动成功并开始从: ' + str(threadLast['threadStart']) + ' 到 ' + str(
                                 threadLast['threadStop']) + ' 区间继续任务')
                             thr = work(1, "Thread" + str(thrIndex), threadLast['threadStart'], threadLast['threadStop'])
-                            thr.start()
                             threads.append(thr)
+                            thr.start()
+                            time.sleep(3)
                             thrIndex += 1
                             return 0
                 else:
@@ -539,7 +540,12 @@ if __name__ == '__main__':
 
         while True:
             time.sleep(0.25)
-            cmd = input()
+            try:
+                cmd = input()
+            except KeyboardInterrupt:
+                print("\n收到 Ctrl+C，立即终止程序！")
+                os._exit(130)
+            
             if cmd == "status":
                 for thr in threads:
                     status = 'Stopped'

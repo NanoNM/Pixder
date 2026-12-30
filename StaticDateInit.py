@@ -78,8 +78,7 @@ def init(Cookie, name, minlike, pagenum, thread, classify, proxies, userAgent):
     # ua = Faker()
     # 过低的UA会导致爬取失败!!!!
     # fakeUa = ua.user_agent()
-    fakeUa = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/86.0.4240.75 ' \
-             'Safari/537.36 '
+    fakeUa = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0'
 
     # print('当前UA: ' + fakeUa)
     return StaticDateInit(Cookie, name, minlike, pagenum, thread, classify, proxies, None, fakeUa)

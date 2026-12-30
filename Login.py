@@ -3,6 +3,14 @@ import sys
 import time
 import warnings
 
+from selenium.webdriver.edge.service import Service as EdgeService
+from selenium.webdriver.chrome.service import Service as ChromeService
+from selenium.webdriver.firefox.service import Service as FirefoxService
+
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.common.keys import Keys
+
 import urllib3
 from bs4 import BeautifulSoup
 from selenium import webdriver
@@ -69,18 +77,22 @@ def seleLogin(isNeedProxy, address=None, port=None):
         #     sys.exit(0)
         try:
             if s == "1":
-                driver = webdriver.Edge(EdgeChromiumDriverManager().install())
+                driver = webdriver.Edge(service=EdgeService(EdgeChromiumDriverManager().install()))
             elif s == "2":
                 # 配置代理
                 chrome_options = webdriver.ChromeOptions()
                 chrome_options.add_argument('--proxy-server={0}'.format(address+":"+port))
-                driver = webdriver.Chrome(ChromeDriverManager().install(),options=chrome_options)
+                driver = webdriver.Chrome(service=ChromeService(ChromeDriverManager().install()), options=chrome_options)
             elif s == "3":
-                driver = webdriver.Firefox(FirefoxDriverManager().install())
+                driver = webdriver.Firefox(service=FirefoxService(FirefoxDriverManager().install()))
             elif s == "4":
                 driver = webdriver.Opera(OperaDriverManager().install())
             elif s == "1M":
-                driver = webdriver.Edge('.' + os.sep + 'webdriver' + os.sep + 'webdriver.exe')
+                driver = webdriver.Edge(
+                    service=EdgeService(
+                        os.path.abspath('.' + os.sep + 'webdriver' + os.sep + 'webdriver.exe')
+                    )
+                )
             elif s == "2M":
                 driver = webdriver.Chrome('.' + os.sep + 'webdriver' + os.sep + 'webdriver.exe')
             elif s == "3M":
@@ -111,17 +123,38 @@ def seleLogin(isNeedProxy, address=None, port=None):
             if flap == 'N' or flap == 'n':
                 sys.exit(0)
 
-    # 用户名输入框
-    driver.find_element(by=By.XPATH,
-                        value='/html/body/div[2]/div/div[3]/div[1]/div[2]/div/div/div/form/fieldset[1]/label/input'). \
-        send_keys(account)
-    # 密码输入框
-    driver.find_element(by=By.XPATH,
-                        value='/html/body/div[2]/div/div[3]/div[1]/div[2]/div/div/div/form/fieldset[2]/label/input'). \
-        send_keys(password)
-    # 按钮点击
-    driver.find_element(by=By.XPATH,
-                        value='/html/body/div[2]/div/div[3]/div[1]/div[2]/div/div/div/form/button').click()
+    # # 用户名输入框
+    # driver.find_element(by=By.XPATH,
+    #                     value='/html/body/div[2]/div/div[3]/div[1]/div[2]/div/div/div/form/fieldset[1]/label/input'). \
+    #     send_keys(account)
+    # # 密码输入框
+    # driver.find_element(by=By.XPATH,
+    #                     value='/html/body/div[2]/div/div[3]/div[1]/div[2]/div/div/div/form/fieldset[2]/label/input'). \
+    #     send_keys(password)
+    # # 按钮点击
+    # driver.find_element(by=By.XPATH,
+    #                     value='/html/body/div[2]/div/div[3]/div[1]/div[2]/div/div/div/form/button').click()
+
+    wait = WebDriverWait(driver, 30)
+
+    username_input = wait.until(
+        EC.visibility_of_element_located(
+            (By.CSS_SELECTOR, 'input[placeholder="邮箱地址或pixiv ID"]')
+        )
+    )
+    username_input.send_keys(account)
+
+    password_input = wait.until(
+        EC.visibility_of_element_located(
+            (By.CSS_SELECTOR, 'input[placeholder="密码"]')
+        )
+    )
+    password_input.send_keys(password)
+
+
+    # 使用回车提交
+    password_input.send_keys(Keys.ENTER)
+
 
     print("请等待浏览器窗口的加载 程序记录您的Cookie数据 并不会记录账户和密码")
     print("如果显示密码错误请关闭程序重新运行")

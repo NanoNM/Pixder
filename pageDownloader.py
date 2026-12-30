@@ -126,38 +126,83 @@ class Downloader:
     @staticmethod
     def jsonLoadAnalysis(init, index):
         Url = init.targetUrl + str(index)
-        print('分析链接: ' + Url)
-        while True:
+        print('jsonLoadAnalysis 分析链接: ' + Url)
+
+        retry_count = 3
+
+        for attempt in range(1, retry_count + 1):
             try:
-                html = init.se.get(Url, proxies=init.proxies, headers=init.headers, verify=False, ).text
-                # print(init.headers)
-                html = json.loads(html)
-                # print(html)
+                response = init.se.get(
+                    Url,
+                    proxies=init.proxies,
+                    headers=init.headers,
+                    verify=False,
+                    timeout=(10, 30)
+                )
+
+                response.raise_for_status()
+                content = response.text
+
+                # Cloudflare 验证拦截
+                lower_content = content[:10000].lower()
+
+                if (
+                    'just a moment' in lower_content
+                    or 'cf-chl-' in lower_content
+                    or 'challenges.cloudflare.com' in lower_content
+                ):
+                    print('检测到 Cloudflare 验证拦截！')
+                    print('请通过正常浏览器完成验证，当前任务终止。')
+                    sys.exit(1)
+
+                # 检查是否为 JSON
+                try:
+                    html = json.loads(content)
+                except json.JSONDecodeError:
+                    print('Pixiv 返回内容不是合法 JSON：')
+                    print(content[:500])
+                    raise RuntimeError('Pixiv AJAX 返回异常内容')
+
+                # 检查数据结构
+                if not isinstance(html, dict) or not isinstance(html.get('body'), dict):
+                    raise RuntimeError('Pixiv JSON 数据结构异常')
+
+                data = html['body'].get('illustManga', {}).get('data')
+
+                if data is None:
+                    raise RuntimeError('搜索结果中不存在 illustManga.data')
+
                 signPixivEntrys = []
-                for dates in html['body']['illustManga']['data']:
-                    pass
+
+                for dates in data:
                     item = {
                         'illustId': dates['id'],
                         'illustTitle': dates['title'],
                         'tags': dates['tags'],
                         'pageCount': dates['pageCount'],
-                        # 'isAdContainer': dates['isAdContainer'],
                         'userId': dates['userId'],
                         'userName': dates['userName'],
                         'width': dates['width'],
                         'height': dates['height']
                     }
                     signPixivEntrys.append(item)
-                print('分析链接: ' + Url + '结束了!')
+
+                print('jsonLoadAnalysis 分析链接: ' + Url + '结束了!')
                 return signPixivEntrys
-            except TypeError as te:
-                print('错误: ' + str(te) + '\n可能是登录失效了,请删除同级目录下的userinfo.json后重新登录')
-                print('分析链接: ' + Url + '失败了!!')
-                sys.exit(0)
+
+            except SystemExit:
+                raise
+
             except Exception as e:
-                print(e)
-                print('分析链接: ' + Url + '失败了!! 准备重试')
-                pass
+                print(f'jsonLoadAnalysis 错误: {e}')
+                print(f'请求失败，第 {attempt}/{retry_count} 次')
+
+                if attempt == retry_count:
+                    print('重试次数已用完，终止当前任务。')
+                    raise
+
+                # time.sleep(3)
+
 
     @staticmethod
     def rankJsonLoadAnalysis(init, threadID, modeType, content, primaryClassify, page):
@@ -238,7 +283,7 @@ class Downloader:
     @staticmethod
     def penterJsonLoadAnalysis(init):
         Url = init.userPage.replace('USERID', init.name)
-        print('分析链接: ' + Url)
+        print('penterJsonLoadAnalysis 分析链接: ' + Url)
         while True:
             try:
                 html = init.se.get(Url, proxies=init.proxies, headers=init.headers, verify=False, ).text
@@ -253,11 +298,11 @@ class Downloader:
                     item = {'illustId': key, 'illustTitle': '', 'tags': '', 'pageCount': 0, 'isAdContainer': '',
                             'userId': '', 'userName': '', 'width': '', 'height': ''}
                     PixIDs.append(item)
-                print('分析链接: ' + Url + ' 结束了')
+                print('penterJsonLoadAnalysis 分析链接: ' + Url + ' 结束了')
                 return PixIDs
             except Exception as e:
                 print(e)
-                print('分析链接: ' + Url + ' 失败了')
+                print('penterJsonLoadAnalysis 分析链接: ' + Url + ' 失败了')
                 pass
 
     @staticmethod
